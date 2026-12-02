@@ -98,6 +98,8 @@ using ushort = unsigned short;
 #define MAX_OSCIL_SIZE 16384
 #define MIN_BUFFER_SIZE 16
 #define MAX_BUFFER_SIZE 8192
+#define MIN_SAMPLE_RATE 44100
+#define MAX_SAMPLE_RATE 192000
 #define NO_MSG 255 // these two may become different
 #define UNUSED 255
 
@@ -450,6 +452,8 @@ namespace MIDILEARN // usage MIDILEARN::control::block
         sendLearnMessage, // currently GUI only
         sendRefreshRequest, // currently GUI only
         reportActivity = 24,
+        selectChannel = 48,
+        editText,
         clearAll = 96,
         loadList = 128,
         loadFromRecent,
@@ -718,6 +722,17 @@ namespace PART // usage PART::control::volume
         instrumentName,
         instrumentType,
         defaultInstrumentCopyright, // this needs to be split into two for load/save
+
+        // Design values of the instrument (rate-adapt). IDs are persisted (MIDI-learn), only append.
+        // Actions on all three values at once. Read returns 1 if executing would be audible, else 0.
+        designSetToCurrent = 225, // adapt to all, with the design values taken from the current settings
+        designMarkIndependent,    // adapt to none, design values mirror the current settings
+        // The single values. Must stay contiguous and in this order (Undo and InterChange rely on the range).
+        // Write: value = the design value, 'offset' = 1 to adapt to it, 0 to be independent of it.
+        // Read:  'parameter' selects what is returned: 0 = design value, 1 = adapting flag, 2 = current setting.
+        designSampleRate,
+        designControlRate,
+        designSpectralBound,
     };
 
     enum kitType : uchar {
@@ -742,15 +757,16 @@ namespace PART // usage PART::control::volume
     namespace aftertouchType {
         enum {  // all powers of 2 handled bit-wise
             off = 0,
-            filterCutoff,
-            filterCutoffDown,
-            filterQ = 4,
-            filterQdown = 8,
-            pitchBend = 16,
-            pitchBendDown = 32,
-            volume = 64,
-            modulation = 128 // this MUST be the highest bit
+            filterCutoff = 1,
+            filterCutoffDown = 2,
+            filterQ          = 4,
+            filterQdown      = 8,
+            pitchBend        = 16,
+            pitchBendDown    = 32,
+            volume           = 64,
+            modulation       = 128 // this MUST be the highest bit
         };
+        const int allTargets = modulation * 2 - 1; // all bits set
     }
 
     namespace envelope
