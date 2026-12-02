@@ -1,3 +1,11 @@
+yoshimi (2.3.6.6-1~trixie) Lumiera-trixie-tool; urgency=medium
+
+  * New upstream minor release 2.3.6.6 (Autumn-26)
+  * Rebuild for Debian/Trixie(stable).
+  * unofficial DEB package by Ichthyostega
+
+ -- Hermann Vosseler <deb@ichthyostega.de>  Wed, 02 Dec 2026 20:00:23 +0100
+
 yoshimi (2.3.6.4-1~trixie) Lumiera-trixie-tool; urgency=medium
 
   * New upstream bugfix release 2.3.6.4 (LAC-26)
