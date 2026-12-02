@@ -589,7 +589,7 @@ void Config::initBaseConfig(XMLStore& xml)
             base.addPar_bool("enable_auto_instance" , autoInstance);
             base.addPar_uint("handle_padsynth_build", handlePadSynthBuild);
             base.addPar_int ("gzip_compression"     , gzipCompression);
-            base.addPar_bool("enable_part_reports" , enablePartReports);
+            base.addPar_bool("enable_part_reports"  , enablePartReports);
             base.addPar_bool("banks_checked"        , banksChecked);
             base.addPar_uint("active_instances"     , activeInstances.to_ulong());
             base.addPar_str ("guide_version"        , guideVersion);
@@ -770,7 +770,7 @@ bool Config::updateConfig(int configKey, int value)
                 par(Cfg::alsaMidiSource         ) =  textMsgBuffer.push(xmlConf.getPar_str("linux_alsa_midi_dev"));// string
                 par(Cfg::alsaMidiType           ) = xmlConf.getPar_int ("alsa_midi_type", 0, 0, 2);
                 par(Cfg::alsaAudioDevice        ) =  textMsgBuffer.push(xmlConf.getPar_str("linux_alsa_audio_dev"));// string
-                par(Cfg::alsaSampleRate         ) = xmlConf.getPar_int ("sample_rate", samplerate, 44100, 192000);
+                par(Cfg::alsaSampleRate         ) = xmlConf.getPar_int ("sample_rate", samplerate, MIN_SAMPLE_RATE, MAX_SAMPLE_RATE);
                 par(Cfg::readAudio              ) = audio_driver(xmlConf.getPar_int("audio_engine", 0, no_audio, alsa_audio));
                 par(Cfg::readMIDI               ) =  midi_driver(xmlConf.getPar_int("midi_engine", 0, no_midi, alsa_midi));
 //              par(Cfg::addPresetRootDir       ) = // string NOT stored
@@ -944,7 +944,7 @@ bool Config::extractConfigData(XMLStore& xml)
         alsaAudioDevice = conf.getPar_str ("linux_alsa_audio_dev");
         alsaMidiDevice  = conf.getPar_str ("linux_alsa_midi_dev");
         if (!rateChanged)
-            samplerate  = conf.getPar_int ("sample_rate", samplerate, 44100, 192000);
+            samplerate  = conf.getPar_int ("sample_rate", samplerate, MIN_SAMPLE_RATE, MAX_SAMPLE_RATE);
 
         // midi options
         midi_bank_root   = conf.getPar_int ("midi_bank_root"           , midi_bank_root,     0, 128);
@@ -1283,12 +1283,8 @@ void Config::defaultPresets()
     auto presetDirsToTry = std::array{presetDir
                                      ,file::configDir()+"/presets"
                                      ,extendLocalPath("/presets")
-                                        /*
-                                         * TODO
-                                         * We shouldn't be setting these directly
-                                         */
-                                     ,string{"/usr/share/yoshimi/presets"}
-                                     ,string{"/usr/local/share/yoshimi/presets"}
+                                     ,string{file::systemShare+"yoshimi/presets"}
+                                     ,string{file::localShare+"yoshimi/presets"}
                                      };
     int actual{0};
     Log("Setup default preset directories...", _SYS_::LogNotSerious);
@@ -1653,13 +1649,13 @@ std::string Config::findHtmlManual()
 {
     string namelist = "";
     string tempnames = "";
-    if(file::cmd2string("find /usr/share/doc/ -xdev -type f -name 'yoshimi_user_guide_version' 2>/dev/null", tempnames))
+    if(file::cmd2string("find "+file::systemShare+"doc/ -xdev -type f -name 'yoshimi_user_guide_version' 2>/dev/null", tempnames))
     {
         namelist = tempnames;
         tempnames = "";
     }
 
-    if(file::cmd2string("find /usr/local/share/doc/ -xdev -type f -name 'yoshimi_user_guide_version' 2>/dev/null", tempnames))
+    if(file::cmd2string("find "+file::localShare+"doc/ -xdev -type f -name 'yoshimi_user_guide_version' 2>/dev/null", tempnames))
     {
         namelist += tempnames;
         tempnames = "";
