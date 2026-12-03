@@ -1,0 +1,26 @@
+From: Ichthyostega <prg@ichthyostega.de>
+Date: Thu, 3 Dec 2026 16:00:04 +0100
+Subject: disable FLTK default_icon
+
+The API function Fl_Window::default_icon() was not yet availabel in 2014
+
+A recent patch by Lorenzo introduced a pink-robot application icon for yoshimi;
+unfortunately this can not be supported for the backport to Ubuntu/Trusty
+---
+ src/UI/MiscGui.cpp | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)
+
+diff --git a/src/UI/MiscGui.cpp b/src/UI/MiscGui.cpp
+index 1f79a98..8a01517 100644
+--- a/src/UI/MiscGui.cpp
++++ b/src/UI/MiscGui.cpp
+@@ -61,7 +61,8 @@ void setAppWindowIconAndClass()
+     };
+     static Fl_PNG_Image yoshimiIcon{"yoshimi", yoshimiIconPng, sizeof(yoshimiIconPng)};
+     Fl_Window::default_xclass("yoshimi");
+-    Fl_Window::default_icon(&yoshimiIcon);
++////////////////////////////////////////////////////////Ichthyo 2026-12 : not supported on Ubuntu-Trusty (14.04)
++//  Fl_Window::default_icon(&yoshimiIcon);
+ }
+ 
+ float collect_readData(SynthEngine *synth, float value, unsigned char control, unsigned char part, unsigned char kititem, unsigned char engine, unsigned char insert, unsigned char parameter, unsigned char offset, unsigned char miscmsg, unsigned char request)
